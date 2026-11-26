@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ report.title }} — Registru Intrare-Ieșire</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 9.5pt;
+            }
+            .print-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            table.reg-table th,
+            table.reg-table td {
+                border-color: #1e293b !important;
+            }
+            thead {
+                display: table-header-group;
+            }
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+        table.reg-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table.reg-table th,
+        table.reg-table td {
+            border: 1px solid #475569;
+            padding: 6px 8px;
+            vertical-align: top;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 py-6 px-4">
+    <!-- Top Action Bar (Hidden on Print) -->
+    <div class="no-print max-w-[210mm] mx-auto mb-4 flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
+        <div class="flex items-center gap-2">
+            <a href="{% url 'report_dashboard' %}" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg transition">
+                &larr; Înapoi la Rapoarte
+            </a>
+            <a href="{% url 'report_export_csv' report.pk %}" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 bg-white border border-slate-300 hover:bg-slate-50 px-3 py-2 rounded-lg transition">
+                Export CSV
+            </a>
+        </div>
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition shadow-xs">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Tipărește / Salvează PDF (A4)
+        </button>
+    </div>
+
+    <!-- A4 Printable Sheet -->
+    <main class="print-sheet max-w-[210mm] mx-auto bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
+        <!-- Official Header -->
+        <header class="border-b-2 border-slate-900 pb-4 mb-5">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-600">Registru Oficial de Evidență</p>
+                    <h1 class="text-xl font-bold uppercase text-slate-900 mt-0.5">{{ report.title }}</h1>
+                </div>
+                <div class="text-right text-xs font-mono text-slate-700">
+                    <p><strong>An Registru:</strong> {{ report.reg_year }}</p>
+                    <p><strong>Generat la:</strong> {{ generated_date|date:"d.m.Y" }}</p>
+                </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-700">
+                <span><strong>Flux:</strong> {{ report.get_doc_flow_display|default:"Toate (IN + OUT)" }}</span>
+                <span><strong>Categorie:</strong> {{ report.category.name|default:"Toate" }}</span>
+                {% if report.date_from or report.date_to %}
+                    <span><strong>Perioada:</strong> {{ report.date_from|date:"d.m.Y"|default:"început" }} – {{ report.date_to|date:"d.m.Y"|default:"prezent" }}</span>
+                {% endif %}
+                <span><strong>Total poziții:</strong> {{ documents|length }}</span>
+            </div>
+        </header>
+
+        <!-- Register Table -->
+        <table class="reg-table text-xs">
+            <thead>
+                <tr class="bg-slate-100 text-slate-900 font-bold text-center">
+                    <th class="w-16">Nr. Înreg.</th>
+                    <th class="w-24">Data Înreg.</th>
+                    <th class="w-16">Flux</th>
+                    <th class="w-28">Nr. / Data Doc. Sursă</th>
+                    <th class="w-36">Emitent / Destinatar</th>
+                    <th>Conținut pe scurt / Categorie</th>
+                    <th class="w-28">Observații</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in documents %}
+                <tr>
+                    <td class="text-center font-mono font-bold">{{ doc.reg_number }}</td>
+                    <td class="text-center font-mono whitespace-nowrap">{{ doc.timestamp|date:"d.m.Y" }}</td>
+                    <td class="text-center font-semibold">{{ doc.doc_type }}</td>
+                    <td class="font-mono text-[11px]">
+                        {{ doc.sender_number|default:"-" }}
+                        {% if doc.sender_date %}
+                            <br><span class="text-slate-600">{{ doc.sender_date|date:"d.m.Y" }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ doc.sender|default:"-" }}</td>
+                    <td>
+                        <p class="text-slate-900">{{ doc.description }}</p>
+                        {% if doc.category %}
+                            <p class="text-[11px] text-slate-500 mt-0.5">Cat.: {{ doc.category.name }}</p>
+                        {% endif %}
+                    </td>
+                    <td class="text-[11px] text-slate-600">
+                        {% if doc.created_by %}Op.: {{ doc.created_by.username }}{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-6 text-slate-500">Nu există documente înregistrate pentru criteriile selectate.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Certification / Sign-off Footer -->
+        <footer class="mt-8 pt-4 border-t border-slate-300 grid grid-cols-2 gap-8 text-xs text-slate-800">
+            <div>
+                <p class="font-semibold">Întocmit / Înregistrat de:</p>
+                <p class="mt-1 text-slate-600">{{ report.generated_by.get_full_name|default:report.generated_by.username|default:"________________" }}</p>
+                <p class="mt-6 text-slate-500">Semnătura: ________________________</p>
+            </div>
+            <div class="text-right">
+                <p class="font-semibold">Verificat / Vizat:</p>
+                <p class="mt-1 text-slate-600">___________________________</p>
+                <p class="mt-6 text-slate-500">Semnătura / Ștampila: ________________________</p>
+            </div>
+        </footer>
+    </main>
+</body>
+</html>

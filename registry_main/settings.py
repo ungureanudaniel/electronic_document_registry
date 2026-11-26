@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'documents',
     'workflows', 
     'axes',
+    'reports',
 ]
 
 # -----------authentication----------------------

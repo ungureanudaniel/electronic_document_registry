@@ -12,6 +12,7 @@ urlpatterns.extend([
     path('users/', include('users.urls')),
     path('audit/', include('audit.urls')),
     path('categories/', include('categories.urls')),
+    path('reports/', include('reports.urls')),
     path('', include('documents.urls')),
     path('workflows/', include('workflows.urls')),
 ])

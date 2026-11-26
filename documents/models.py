@@ -41,6 +41,12 @@ class Document(models.Model):
         default=DocumentType.INCOMING,
         verbose_name="Tip Document"
     )
+    created_by = models.ForeignKey(
+        'users.CustomUser',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
     description = models.CharField(max_length=300, unique=False, blank=True)
     responsible_compartment = models.CharField(
         max_length=30, 

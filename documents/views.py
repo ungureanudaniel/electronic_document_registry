@@ -93,7 +93,7 @@ class DocumentListView(ApprovedRequiredMixin, ListView):
 
     def get_queryset(self):
         # sort by registration year and number in descending order
-        return super().get_queryset().order_by('-reg_year', '-reg_number')
+        return super().get_queryset().order_by('reg_year', '-timestamp', '-reg_number')
 
     def get_context_data(self, **kwargs):
         all_docs = self.get_queryset()
@@ -272,9 +272,9 @@ class SecureCategoryDeleteView(ApprovedRequiredMixin, DeleteView):
             DocumentAuditLog.objects.create(
                 user=request.user,
                 action='DELETE',
-                document_reg_number=str(self.object.reg_number),
-                document_description=self.object.description,
-                details=f"Documentul cu numărul {self.object.reg_number} a fost șters definitiv."
+                document_reg_number=getattr(self.object, 'reg_number', ''),
+                document_description=getattr(self.object, 'description', ''),
+                details=f"Documentul cu numărul {getattr(self.object, 'reg_number', '')} a fost șters definitiv."
             )
             self.object.delete()
             messages.success(request, "Categoria a fost ștearsă cu succes.")
@@ -282,7 +282,8 @@ class SecureCategoryDeleteView(ApprovedRequiredMixin, DeleteView):
         else:
             messages.error(request, "Parola introdusă este incorectă. Categoria nu a fost ștearsă.")
             return self.render_to_response(self.get_context_data(object=self.object))
-    
+
+
 class DocumentManagementView(ApprovedRequiredMixin, ListView):
     template_name = 'management/documents_management.html'
 
@@ -313,10 +314,17 @@ class SecureDocumentDeleteView(AdminStaffRequiredMixin, DeleteView):
         return context
 
     def post(self, request, *args, **kwargs):
-        self.object = self.get_object()
+        self.object = self.get_object() # 
         password = request.POST.get('admin_password') or ""
 
         if request.user.is_staff and request.user.check_password(password):
+            DocumentAuditLog.objects.create(
+                user=request.user,
+                action='DELETE',
+                document_reg_number=getattr(self.object, 'reg_number', ''),
+                document_description=getattr(self.object, 'description', ''),
+                details=f"Documentul cu numărul {getattr(self.object, 'reg_number', '')} a fost șters definitiv."
+                )
             self.object.delete()
             messages.success(request, "Documentul a fost șters cu succes.")
             return redirect(self.get_success_url())

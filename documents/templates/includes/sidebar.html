@@ -5,6 +5,7 @@
     <nav class="flex-1 px-3 py-4 space-y-1">
         <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm {% if active_page == 'dashboard' %}bg-slate-800 text-white{% else %}text-slate-400 hover:bg-slate-800{% endif %}">Dashboard</a>
         <a href="{% url 'document_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm {% if active_page == 'document_list' %}bg-slate-800 text-white{% else %}text-slate-400 hover:bg-slate-800{% endif %}">Registru de corespondență</a>
+        <a href="{% url 'report_dashboard' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm {% if active_page == 'report_dashboard' %}bg-slate-800 text-white{% else %}text-slate-400 hover:bg-slate-800{% endif %}">Rapoarte</a>
         {% if user.is_staff %}
         <div class="space-y-1">
             <!-- Dropdown Toggle Button -->
