@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.utils.translation import gettext_lazy as _
-from .models import CustomUser
+from .models import CustomUser, Profile
 
 
 @admin.register(CustomUser)
@@ -14,3 +14,9 @@ class CustomUserAdmin(UserAdmin):
             'fields': ('job_title', 'role', 'is_approved', 'is_person', 'avatar',)
         }),
     )
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ['owner', 'institution_name', 'fiscal_code', 'created_at']
+    search_fields = ['institution_name', 'fiscal_code']

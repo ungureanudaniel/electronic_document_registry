@@ -1,0 +1,47 @@
+{% extends "documents/base.html" %}
+
+{% block title %}Profil instituție — Registrul electronic de corespondență{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-xl font-bold text-slate-900">Profil instituție</h2>
+            <p class="text-sm text-slate-500 mt-1">
+                Informațiile oficiale utilizate în antetul rapoartelor, la documentele de ieșire și în bara laterală.
+            </p>
+        </div>
+        <a href="{% url 'profile_edit' %}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 transition shrink-0">
+            <span>Editează profilul</span>
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs divide-y divide-slate-100">
+        <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Denumire instituție</p>
+                <p class="text-base font-bold text-slate-900 mt-1">{{ active_profile.institution_name|default:"-" }}</p>
+            </div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 self-start sm:self-auto">
+                Activ
+            </span>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">CUI / CIF</p>
+                <p class="text-sm font-medium text-slate-800 mt-1 font-mono">{{ active_profile.fiscal_code|default:"-" }}</p>
+            </div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nr. Registrul Comerțului</p>
+                <p class="text-sm font-medium text-slate-800 mt-1 font-mono">{{ active_profile.reg_com|default:"-" }}</p>
+            </div>
+        </div>
+
+        <div class="p-6">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Sediu / Adresă</p>
+            <p class="text-sm font-medium text-slate-800 mt-1">{{ active_profile.address|default:"-" }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

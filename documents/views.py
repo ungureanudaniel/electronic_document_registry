@@ -11,7 +11,9 @@ from django.views.generic import DeleteView, ListView, CreateView, TemplateView,
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 from audit.models import DocumentAuditLog
+from registry_main import settings
 from .models import Document
+from audit.models import DocumentAuditLog
 from categories.models import DocCategory
 from django.contrib import messages
 from documents.mixins import ApprovedRequiredMixin
@@ -118,6 +120,7 @@ class Dashboard(ApprovedRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
             context = super().get_context_data(**kwargs)
             context['doc_count'] = Document.objects.all().order_by("-timestamp").count()
+            context['logs'] = DocumentAuditLog.objects.all().order_by("-timestamp")[:5]
 
             now = timezone.now()
             current_month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
@@ -126,10 +129,6 @@ class Dashboard(ApprovedRequiredMixin, TemplateView):
                 prev_month_start = current_month_start.replace(year=current_month_start.year - 1, month=12)
             else:
                 prev_month_start = current_month_start.replace(month=current_month_start.month - 1)
-
-            # Counts
-            current_month_count = Document.objects.filter(timestamp__gte=current_month_start).count()
-            prev_month_count = Document.objects.filter(timestamp__gte=prev_month_start, timestamp__lt=current_month_start).count()
 
             stats = Document.objects.aggregate(
                 doc_count=Count('id'),
@@ -151,13 +150,19 @@ class Dashboard(ApprovedRequiredMixin, TemplateView):
             else:
                 context['monthly_growth'] = 100 if curr_m > 0 else 0
 
+            curr_y = stats['curr_year_count']
+            prev_y = stats['prev_year_count']
+
+            if prev_y > 0:
+                context['yearly_growth'] = round(((curr_y - prev_y) / prev_y) * 100, 1)
+            else:
+                context['yearly_growth'] = 100 if curr_y > 0 else 0
+
             _, duplicate_count = analyze_document_duplicates(Document.objects.all())
             context['duplicate_count'] = duplicate_count
             # aggregate category statistics
             total_docs = stats['doc_count']
-            print(total_docs)
             categories = DocCategory.objects.annotate(doc_count=Count('document'))
-            print(categories)
             category_stats = []
             for category in categories:
                 percentage = (category.doc_count / total_docs * 100) if total_docs > 0 else 0
@@ -216,6 +221,7 @@ class DocumentUploadView(ApprovedRequiredMixin, CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['categories'] = DocCategory.objects.filter(is_active=True).order_by('name')
+        context['institution_name'] = getattr(settings, 'INSTITUTION_NAME', '-')
         return context
 
     def get_initial(self):

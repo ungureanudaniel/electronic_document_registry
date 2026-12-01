@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm, AuthenticationForm
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
-from .models import CustomUser
+from .models import CustomUser, Profile
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
@@ -273,4 +273,28 @@ class AdminUserForm(forms.ModelForm):
             'placeholder': _('...'),
         })
 
+
 UserManagementForm = AdminUserForm
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["institution_name", "fiscal_code", "reg_com", "address"]
+        widgets = {
+            "institution_name": forms.TextInput(attrs={
+                "class": "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none",
+            }),
+            "fiscal_code": forms.TextInput(attrs={
+                "class": "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none",
+                "placeholder": "Ex: RO12345678",
+            }),
+            "reg_com": forms.TextInput(attrs={
+                "class": "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none",
+                "placeholder": "Ex: J08/1234/2020",
+            }),
+            "address": forms.TextInput(attrs={
+                "class": "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none",
+                "placeholder": "Strada, număr, localitate, județ",
+            }),
+        }

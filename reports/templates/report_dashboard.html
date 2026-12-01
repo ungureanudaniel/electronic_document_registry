@@ -1,7 +1,7 @@
 {% extends 'documents/base.html' %}
 {% with active_page='reports' %}
 
-{% block title %}Rapoarte Registru{% endblock %}
+{% block title %}Rapoarte registru{% endblock %}
 
 {% block content %}
 <div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
@@ -20,10 +20,6 @@
                     {% endfor %}
                 </select>
             </form>
-            <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3.5 py-2 rounded-lg transition">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                Dashboard
-            </a>
         </div>
     </div>
 
@@ -53,7 +49,7 @@
         </div>
     </div>
 
-    <!-- Generate Report Form -->
+    <!-- Generate report form -->
     <form method="post" action="{% url 'report_generate' %}" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
         {% csrf_token %}
         <h2 class="text-base font-bold text-slate-900">Generează raport nou</h2>

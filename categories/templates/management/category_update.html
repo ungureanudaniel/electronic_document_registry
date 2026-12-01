@@ -1,12 +1,12 @@
 {% extends 'documents/base.html' %}
 {% with active_page='category_management' %}
 
-{% block title %}Editare Categorie{% endblock %}
+{% block title %}Editare categorie{% endblock %}
 
 {% block content %}
 <div class="max-w-xl mx-auto px-4 py-8 space-y-6">
     <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-bold text-slate-900">Editare Categorie</h1>
+        <h1 class="text-2xl font-bold text-slate-900">Editare categorie</h1>
         <a href="{% url 'category_management' %}" class="text-sm font-medium text-slate-600 hover:text-slate-900">&larr; Înapoi la listă</a>
     </div>
 
@@ -15,14 +15,14 @@
         
         <!-- Render form fields -->
         <div class="space-y-1">
-            <label for="id_name" class="block text-xs font-semibold uppercase text-slate-600">Nume Categorie</label>
+            <label for="id_name" class="block text-xs font-semibold uppercase text-slate-600">Nume categorie</label>
             {{ form.name }}
         </div>
 
         {% if form.is_active %}
         <div class="flex items-center gap-2 pt-2">
             {{ form.is_active }}
-            <label for="id_is_active" class="text-sm font-medium text-slate-700">Categorie Activă / Aprobată</label>
+            <label for="id_is_active" class="text-sm font-medium text-slate-700">Categorie activă / aprobată</label>
         </div>
         {% endif %}
 
@@ -31,7 +31,7 @@
                 Anulează
             </a>
             <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition shadow-xs">
-                Salvează Modificările
+                Salvează modificările
             </button>
         </div>
     </form>

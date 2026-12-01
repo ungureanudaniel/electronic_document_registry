@@ -3,7 +3,7 @@
 <div class="max-w-md mx-auto px-4 py-16">
     <div class="bg-white p-8 rounded-2xl border border-red-200 shadow-sm space-y-6">
         <div>
-            <h1 class="text-xl font-bold text-red-600">Confirmare Ștergere Securizată</h1>
+            <h1 class="text-xl font-bold text-red-600">Confirmare ștergere securizată</h1>
             <p class="text-sm text-slate-500 mt-1">Sunteți pe cale să ștergeți documentul <b>{{ document.reg_number }} din {{ document.timestamp|date:"d.m.Y" }}</b>. Această acțiune este ireversibilă.</p>
         </div>
 
@@ -22,7 +22,7 @@
 
             <div class="flex gap-3 pt-2">
                 <a href="{% url 'document_management' %}" class="flex-1 text-center py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Anulează</a>
-                <button type="submit" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition">Confirmă Ștergerea</button>
+                <button type="submit" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition">Confirmă ștergerea</button>
             </div>
         </form>
     </div>

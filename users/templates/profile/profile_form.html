@@ -1,0 +1,39 @@
+{% extends "documents/base.html" %}
+
+{% block title %}Profil instituție — Registrul electronic de corespondență{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+    <div>
+        <h2 class="text-xl font-bold text-slate-900">Profil instituție</h2>
+        <p class="text-sm text-slate-500 mt-1">
+            Datele afișate în antetul rapoartelor, la documentele de ieșire (Ieșire) și în bara laterală.
+        </p>
+    </div>
+
+    <form method="post" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div>
+            <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1.5">
+                {{ field.label }}
+            </label>
+            {{ field }}
+            {% if field.errors %}
+                <p class="text-xs text-red-600 mt-1">{{ field.errors|striptags }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="pt-2 flex items-center justify-end gap-3">
+            <a href="{% url 'dashboard' %}" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                Înapoi
+            </a>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer">
+                Salvează modificările
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

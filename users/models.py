@@ -5,8 +5,10 @@ import uuid
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 import logging
+from registry_main import settings
 
 logger = logging.getLogger(__name__)
+
 
 class CustomUserManager(BaseUserManager["CustomUser"]):
     """
@@ -30,6 +32,7 @@ class CustomUserManager(BaseUserManager["CustomUser"]):
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
         extra_fields.setdefault('is_active', True)
+        extra_fields.setdefault('is_approved', True) # auto approve admin on creation
         extra_fields.setdefault('role', CustomUser.Role.ADMIN)  # Auto-assign ADMIN role
 
         if extra_fields.get('is_staff') is not True:
@@ -152,3 +155,52 @@ class CustomUser(AbstractUser):
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}" if self.first_name or self.last_name else self.email
+
+
+class Profile(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="park_profiles",
+    )
+    institution_name = models.CharField(
+        default='...',
+        max_length=255,
+        verbose_name="Denumire instituție",
+    )
+    fiscal_code = models.CharField(
+        default='...',
+        max_length=50,
+        blank=True,
+        verbose_name="CUI / CIF",
+    )
+    reg_com = models.CharField(
+        default='...',
+        max_length=50,
+        blank=True,
+        verbose_name="Nr. Registrul Comerțului",
+    )
+    address = models.CharField(
+        default='...',
+        max_length=255,
+        blank=True,
+        verbose_name="Sediu / Adresă",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Profil instituție"
+        verbose_name_plural = "Profile instituții"
+
+    @classmethod
+    def get_active(cls, user=None):
+        if user and getattr(user, "is_authenticated", False):
+            owned = cls.objects.filter(owner=user).order_by("id").first()
+            if owned:
+                return owned
+        # Fallback to the primary institution profile created by the superuser/admin
+        return cls.objects.order_by("id").first()
+    
+
+    def __str__(self):
+        return self.institution_name

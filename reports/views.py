@@ -9,6 +9,7 @@ from django.views.generic import DetailView, ListView
 from documents.mixins import ApprovedRequiredMixin
 from documents.models import DocCategory, Document
 from audit.models import DocumentAuditLog
+from registry_main import settings
 from .models import RegistryReport
 
 
@@ -96,7 +97,7 @@ class GenerateRegistryReportView(ApprovedRequiredMixin, View):
         DocumentAuditLog.objects.create(
             user=request.user,
             action='CREATE',
-            document_reg_number=f"RAP-{report.pk}",
+            document_reg_number=f"{report.pk}",
             document_description=report.title,
             details=f"Raport generat ({report.total_records} înregistrări) pentru anul {selected_year}.",
         )
@@ -129,6 +130,7 @@ class PrintableRegistryReportView(ApprovedRequiredMixin, DetailView):
             documents = documents.filter(timestamp__lte=report.date_to)
 
         context['documents'] = documents
+        context['institution_name'] = getattr(settings, 'INSTITUTION_NAME', '-')
         context['generated_date'] = timezone.localdate()
         return context
 

@@ -68,9 +68,11 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                "django.template.context_processors.debug",
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                "users.context_processors.institution_context",
             ],
         },
     },
@@ -123,10 +125,11 @@ LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/users/login/'
 ADMIN_EMAILS = ['bucegipark@gmail.com']
 DEFAULT_FROM_EMAIL = 'contact@bucegipark.ro'
+INSTITUTION_NAME = os.environ.get('INSTITUTION_NAME', '-')
 # Internationalization
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'ro'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Europe/Bucharest'
 
 USE_I18N = True
 

@@ -2,10 +2,12 @@
 {% with active_page='dashboard' %}
 
 {% load i18n %}
+{% load l10n %}
+{% block title %}Registru de corespondență{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <!-- Top Bar Actions & Search -->
+    <!-- Top Bar  -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="relative flex-1 max-w-md">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -29,22 +31,22 @@
         </div>
     </div>
 
-    <!-- Page Header -->
+    <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
             <h1 class="text-2xl font-bold text-slate-900">Panou de control</h1>
             <p class="text-sm text-slate-500 mt-1">Prezentare generală a fișierelor electronice înregistrate, fluxurilor de conformitate și a activității sistemului.</p>
         </div>
-        <button class="inline-flex items-center gap-2 border border-slate-200 hover:bg-slate-700 text-slate-700 hover:text-white px-3.5 py-2 rounded-lg text-sm font-medium transition self-start">
+        <a class="inline-flex items-center gap-2 border border-slate-200 hover:bg-slate-700 text-slate-700 hover:text-white px-3.5 py-2 rounded-lg text-sm font-medium transition self-start">
             <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Exportă raport
-        </button>
+        </a>
     </div>
 
-    <!-- Top 4 Metric Cards -->
+    <!-- Top metric cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
     
-        <!-- Card 1: Total Registered year -->
+        <!-- Card 1: Total registered /year -->
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-2">
             <div class="flex justify-between items-center text-slate-500">
                 <span class="text-xs font-semibold tracking-wider uppercase">Total Înregistrate anul curent</span>
@@ -57,7 +59,7 @@
                 {% if yearly_growth > 0 %}<span style="color: #10B981;">↑ {{ yearly_growth }}% față de anul trecut</span>{% elif yearly_growth < 0 %}<span style="color: #EF4444;">↓ {{ yearly_growth }}% față de anul trecut</span>{% else %}<span>{{ yearly_growth }}% față de anul trecut</span>{% endif %}
             </p>
         </div>
-        <!-- Card 2: Total registered month -->
+        <!-- Card 2: Total registered /month -->
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-2">
             <div class="flex justify-between items-center text-slate-500">
                 <span class="text-xs font-semibold tracking-wider uppercase">Total Înregistrate luna curentă</span>
@@ -70,7 +72,7 @@
                 {% if monthly_growth > 0 %}<span style="color: #10B981;">↑ {{ monthly_growth }}% față de luna trecută</span>{% elif monthly_growth < 0 %}<span style="color: #EF4444;">↓ {{ monthly_growth }}% față de luna trecută</span>{% else %}<span>{{ monthly_growth }}% față de luna trecută</span>{% endif %}
             </p>
         </div>
-        <!-- Card 3: Incoming vs Outgoing Breakdown -->
+        <!-- Card 3: incoming vs outgoing -->
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-2">
             <div class="flex justify-between items-center text-slate-500">
                 <span class="text-xs font-semibold tracking-wider uppercase">Flux Corespondență</span>
@@ -86,7 +88,7 @@
             <p class="text-xs text-slate-500">Raport tipuri înregistrate</p>
         </div>
 
-        <!-- Card 4: Duplicate Registration Numbers -->
+        <!-- Card 4: Duplicate registration numbers -->
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-2">
             <div class="flex justify-between items-center text-slate-500">
                 <span class="text-xs font-semibold tracking-wider uppercase">Nr. Duplicate / Conflicte</span>
@@ -108,31 +110,33 @@
 
     </div>
 
-    <!-- Middle Section: Categories & Quick Upload -->
+    <!-- Categories & Quick Upload -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Left: Documents Registered by Category -->
+        <!-- Documents registered by category -->
         <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-bold text-slate-900">Documente înregistrate după categorie</h3>
-                <span class="text-xs font-medium text-slate-400">An curent 2026</span>
+                <span class="text-xs font-medium text-slate-400">An curent {% now "Y" %}</span>
             </div>
 
             <div class="space-y-5">
                 {% for cat in category_stats %}
+                {% localize off %}
                 <div class="space-y-1.5">
                     <div class="flex justify-between text-sm">
                         <span class="font-medium text-slate-800">{{ cat.name }}</span>
                         <span class="text-slate-500">{{ cat.doc_count }} doc. <span class="text-slate-400">({{ cat.percentage }}%)</span></span>
                     </div>
                     <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                        <div class="bg-indigo-600 h-full rounded-full" style="width: {{ cat.percentage }}%;"></div>
+                        <div class="bg-indigo-600 h-full rounded-full" style="width: {{ cat.percentage|default:0 }}%;"></div>
                     </div>
                 </div>
+                {% endlocalize %}
                 {% endfor %}
             </div>
         </div>
 
-        <!-- Right: Quick File Registration -->
+        <!-- Quick file registration -->
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-6">
             <div>
                 <h3 class="text-base font-bold text-slate-900">Înregistrare rapidă fișier</h3>
@@ -156,43 +160,36 @@
         </div>
     </div>
 
-    <!-- Bottom Section: Recent Registry Audit Logs -->
+    <!-- Recent registry audit logs -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="p-6 border-b border-slate-200 flex items-center justify-between">
             <h3 class="text-base font-bold text-slate-900">Jurnal recent </h3>
             <a href="{% url 'document_list' %}" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Vizualizați toate documentele înregistrate</a>
         </div>
         <div class="divide-y divide-slate-100">
-            {% for doc in recent_documents %}
+            {% for log in logs %}
             <div class="p-4 px-6 flex items-center justify-between hover:bg-slate-50/50 transition">
                 <div class="flex items-center gap-4">
                     <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                    <span class="font-mono text-xs font-semibold text-slate-600">{{ doc.reg_number }} / {{ doc.timestamp|date:"d.m.Y" }}</span>
-                    <span class="text-sm font-medium text-slate-800">{{ doc.title }}</span>
-                    <span class="text-xs text-slate-500">a fost actualizat la <span class="font-medium text-blue-600">v1.2</span> de Sarah Connor</span>
+                    <span class="font-mono text-xs font-semibold text-slate-600">{{ log.document_reg_number }} / {{ log.timestamp|date:"d.m.Y" }}</span>
+                    <span class="text-sm font-medium text-slate-800">{{ doc.document_description }}</span>
+                    <span class="text-xs text-slate-500">
+                        a fost 
+                        {% if log.action == 'CREATE' %}
+                        creat
+                        {% elif log.action == 'UPDATE' %}
+                        actualizat
+                        {% elif log.action == 'DELETE' %}
+                        șters
+                        {% else %}
+                        -
+                        {% endif %}
+                        la data de {{ log.timestamp|date:"d.m.Y" }}<span class="font-medium text-blue-600"></span> de {{ log.user.first_name|default:"Sistem / Anonim" }} {{ log.user.last_name|default:"" }}
+                    </span>
                 </div>
-                <span class="text-xs text-slate-400 font-medium">acum 10 minute</span>
+                <span class="text-xs text-slate-400 font-medium">acum {{ log.timestamp|timesince }}.</span>
             </div>
             {% endfor %}
-            {% comment %} <div class="p-4 px-6 flex items-center justify-between hover:bg-slate-50/50 transition">
-                <div class="flex items-center gap-4">
-                    <span class="h-2 w-2 rounded-full bg-amber-500"></span>
-                    <span class="font-mono text-xs font-semibold text-slate-600">93 / 26.10.2026</span>
-                    <span class="text-sm font-medium text-slate-800">Document 2 ...</span>
-                    <span class="text-xs text-slate-500">trimis pentru <span class="font-medium text-amber-600">Revizuire Juridică</span></span>
-                </div>
-                <span class="text-xs text-slate-400 font-medium">acum 1 oră</span>
-            </div>
-
-            <div class="p-4 px-6 flex items-center justify-between hover:bg-slate-50/50 transition">
-                <div class="flex items-center gap-4">
-                    <span class="h-2 w-2 rounded-full bg-blue-500"></span>
-                    <span class="font-mono text-xs font-semibold text-slate-600">92 / 26.10.2026</span>
-                    <span class="text-sm font-medium text-slate-800">Document 1 ...</span>
-                    <span class="text-xs text-slate-500">descărcat de Ion Popescu</span>
-                </div>
-                <span class="text-xs text-slate-400 font-medium">acum 3 ore</span>
-            </div> {% endcomment %}
         </div>
     </div>
 </div>

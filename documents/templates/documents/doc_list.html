@@ -1,11 +1,13 @@
 {% extends 'documents/base.html' %}
 {% with active_page='document_list' %}
 
+{% load i18n %}
+
 {% block title %}Registru de corespondență{% endblock %}
 
 {% block content %}
 <div class="space-y-4">
-    <h2 class="text-xl font-bold text-slate-900">Documents Înregistrate</h2>
+    <h2 class="text-xl font-bold text-slate-900">Documents înregistrate</h2>
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="relative flex-1 max-w-md">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -35,7 +37,7 @@
                 <tr>
                     <th class="p-3">Reg #</th>
                     <th class="p-3">Dată</th>
-                    <th class="p-3">Tip Document</th>
+                    <th class="p-3">Tip document</th>
                     <th class="p-3">Nr. extern</th>
                     <th class="p-3">Dată externă</th>
                     <th class="p-3">Descriere</th>
@@ -52,7 +54,7 @@
                     <td class="p-3 font-mono font-bold text-indigo-600">{{ doc.sender_reg_date|date:"d.m.Y" }}</td>
                     <td class="p-3 font-mono font-bold text-indigo-600">{{ doc.description }}</td>
                     <td class="p-3 space-y-1">
-                        <!-- Sender Number + Date Conflict -->
+                        <!-- Sender Number + Date conflict -->
                         {% if doc.has_sender_conflict %}
                             <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700" title="Nr. și data de la emitent apar de mai multe ori">
                                 ⚠️ Nr./Dată emitent duplicat
@@ -62,11 +64,11 @@
                         <!-- Similar Description -->
                         {% if doc.has_similar_desc %}
                             <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800" title="Descriere foarte similară cu un alt document">
-                                ⚠️ Descriere Similară
+                                ⚠️ Descriere similară
                             </div>
                         {% endif %}
 
-                        <!-- Valid (Only if NO warnings apply) -->
+                        <!-- Valid (Only if no warnings apply) -->
                         {% if not doc.has_sender_conflict and not doc.has_similar_desc %}
                             <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
                                 Valid
@@ -80,7 +82,7 @@
             </tbody>
         </table>
 
-        <!-- Pagination Controls -->
+        <!-- Pagination controls -->
         {% if is_paginated %}
         <div class="flex items-center justify-between border-t border-slate-200 bg-white px-4 py-3 sm:px-6">
             <div class="flex flex-1 justify-between sm:hidden">

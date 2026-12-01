@@ -5,16 +5,16 @@ from django.contrib.auth.views import LogoutView, LoginView
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from documents.views import AdminStaffRequiredMixin
-from .forms import CustomUserCreationForm, CustomLoginForm
+from .forms import CustomUserCreationForm, CustomLoginForm, ProfileForm
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.messages.views import SuccessMessageMixin
-from .models import CustomUser
-from django.views.generic import ListView, CreateView, View
+from .models import CustomUser, Profile
+from django.views.generic import ListView, CreateView, UpdateView, View
 from django.utils.decorators import method_decorator
 from axes.decorators import axes_dispatch
 from django.utils.translation import gettext_lazy as _
 from django.urls import reverse_lazy
-
+from .signals import create_user_profile
 
 class UserListView(ApprovedRequiredMixin, ListView):
     model = CustomUser
@@ -27,20 +27,20 @@ class UserListView(ApprovedRequiredMixin, ListView):
             return context
 
 
-
 class CustomSignupView(SuccessMessageMixin, CreateView):
     model = CustomUser
     form_class = CustomUserCreationForm
-    template_name = 'register.html'
+    template_name = 'signup/register.html'
     success_message = "Contul dvs. a fost creat! Vă rugăm așteptați acceptul administratorului de sistem. Veți primit un email de confirmare a contului."
     success_url = reverse_lazy('dashboard')
+
 
     def get_success_url(self):
         return reverse_lazy('login')
 
 
 class CustomLoginView(SuccessMessageMixin, LoginView):
-    template_name = 'login.html'
+    template_name = 'signin/login.html'
     success_message = "Bine ați venit!"
     form_class = CustomLoginForm
     
@@ -72,6 +72,51 @@ class CustomLogoutView(LogoutView):
         messages.success(request, "Ați fost deconectat cu succes.")
         return super().dispatch(request, *args, **kwargs)
 
+
+class ProfileDetailView(ApprovedRequiredMixin, ListView):
+    model = Profile
+    template_name = "profile/profile_detail.html"
+    success_url = reverse_lazy("profile_edit")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        active_profile = Profile.get_active(self.request.user)
+        if not active_profile:
+            active_profile, _ = Profile.objects.get_or_create(
+                owner=self.request.user,
+                defaults={"institution_name": "Instituția"},
+            )
+        context["active_profile"] = active_profile
+        context["active_page"] = "profile"
+        return context
+
+
+class ProfileUpdateView(AdminStaffRequiredMixin, UpdateView):
+    model = Profile
+    form_class = ProfileForm
+    template_name = "profile/profile_form.html"
+    success_url = reverse_lazy("profile_edit")
+
+    def get_object(self, queryset=None):
+        profile = Profile.get_active(self.request.user)
+        if profile:
+            return profile
+        profile, _ = Profile.objects.get_or_create(
+            owner=self.request.user,
+            defaults={"institution_name": "Instituția"},
+        )
+        return profile
+
+    def form_valid(self, form):
+        if not form.instance.owner_id:
+            form.instance.owner = self.request.user
+        messages.success(self.request, "Profilul instituției a fost actualizat.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["active_page"] = "profile"
+        return context
 
 User = get_user_model()
 
