@@ -8,19 +8,20 @@
     <link rel="stylesheet" href="{% static 'css/main.css' %}">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'><path d='M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z'/></svg>">
 </head>
-<body class="h-full font-sans text-slate-800 flex flex-col">
-    <div class="flex h-screen overflow-hidden">
-        <!-- Sidebar inclusion -->
+<body class="h-full font-sans text-slate-800 bg-slate-50 overflow-x-hidden">
+    <div class="min-h-screen md:h-screen flex flex-col md:flex-row md:overflow-hidden">
+        <!-- Sidebar inclusion (drawer on mobile, fixed column on md+) -->
         {% include 'includes/sidebar.html' %}
 
-        <div class="flex-1 flex flex-col overflow-hidden">
-            <!-- Navbar inclusion -->
+        <div class="flex-1 min-w-0 flex flex-col md:overflow-hidden">
+            <!-- Navbar inclusion (shown only on mobile via md:hidden in mobilenav.html) -->
+            {% include 'includes/mobilenav.html' %}
 
             <!-- Dynamic content block -->
-            <main class="flex-1 overflow-y-auto p-6">
+            <main class="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6">
                 <!-- Messages -->
                 {% if messages %}
-                <div class="max-w-4xl mx-auto px-4 pt-4 space-y-2">
+                <div class="max-w-4xl mx-auto pb-4 space-y-2">
                     {% for message in messages %}
                         <div class="p-4 rounded-xl border text-sm font-medium flex items-center justify-between
                             {% if message.tags == 'error' %}
@@ -36,12 +37,22 @@
                     {% endfor %}
                 </div>
                 {% endif %}
+
                 {% block content %}
                 {% endblock %}
             </main>
         </div>
     </div>
+
+    <script>
+    function toggleMobileSidebar() {
+        const sidebar = document.getElementById('app-sidebar');
+        const backdrop = document.getElementById('mobile-sidebar-backdrop');
+        if (sidebar && backdrop) {
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+    }
+    </script>
 </body>
-<script>
-</script>
 </html>

@@ -7,7 +7,7 @@ from django.shortcuts import render, redirect
 from django.core.paginator import Paginator
 from django.urls import reverse_lazy
 from django.utils import timezone
-from django.views.generic import DeleteView, ListView, CreateView, TemplateView, UpdateView
+from django.views.generic import DeleteView, ListView, CreateView, DetailView, TemplateView, UpdateView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 from audit.models import DocumentAuditLog
@@ -254,6 +254,18 @@ class DocumentUpdateView(ApprovedRequiredMixin, UpdateView):
             details=f"Documentul cu ID-ul {self.object.pk} a fost actualizat."
         )
         return response
+
+
+class DocumentDetailView(ApprovedRequiredMixin):
+    template_name = 'management/document_detail.html'
+    model = Document
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        document_id = self.kwargs.get('pk')
+        context['active_page'] = 'documents_management'
+        context['document'] = Document.objects.get(pk=document_id)
+        return context
 
 
 class SecureCategoryDeleteView(ApprovedRequiredMixin, DeleteView):

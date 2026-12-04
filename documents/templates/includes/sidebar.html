@@ -1,4 +1,5 @@
-<aside class="w-64 bg-slate-950 border-r border-slate-800/80 text-slate-300 flex flex-col shrink-0 select-none">
+<aside id="app-sidebar"
+       class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-950 border-r border-slate-800/80 text-slate-300 flex flex-col shrink-0 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 ease-in-out select-none">
     <!-- Institution Header -->
     <a href="{% url 'profile_detail' %}" class="block px-5 py-4 border-b border-slate-800/80 hover:bg-slate-900/70 transition group">
         <div class="flex items-center gap-3">
@@ -50,6 +51,7 @@
             </svg>
             <span>Rapoarte & Print</span>
         </a>
+
         <!-- management menu -->
         {% if user.is_staff %}
         <div class="pt-4">
